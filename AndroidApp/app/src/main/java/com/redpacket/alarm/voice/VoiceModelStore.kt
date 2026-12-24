@@ -12,7 +12,7 @@ import java.io.IOException
  *
  * 为什么不用官方示例自带的解包工具：它要求模型目录里存在 uuid 文件，并且把模型解到
  * 应用外部存储目录；本仓库的 `vosk-model-small-cn-0.22` 既没有 uuid 文件，我们也不
- * 希望写外部存储。所以这里只做一件事：把 `assets/model-cn/**` 递归复制到
+ * 希望写外部存储。所以这里只做一件事：把 `assets/model-cn/` 下的所有文件递归复制到
  * `filesDir/vosk_model/`，成功后才写 `.unpacked_v1` 标记文件，下次直接复用。
  */
 object VoiceModelStore {
@@ -64,7 +64,7 @@ object VoiceModelStore {
      * 确保模型已解压到应用私有目录，返回模型目录。
      *
      * · 标记文件 `.unpacked_v1` 存在且目录存在 → 直接返回（幂等，只解压一次）；
-     * · 否则清空目标目录 → 递归复制 `assets/model-cn/**` → **全部成功后**写标记；
+     * · 否则清空目标目录 → 递归复制 `assets/model-cn/` 下全部文件 → 全部成功后写标记；
      * · 任何失败：清理半成品目录与标记，抛 [IOException]（下次重新解压）。
      */
     @Synchronized

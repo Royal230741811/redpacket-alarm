@@ -890,7 +890,7 @@ class VoiceMonitorService : Service() {
                 intent.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
             } else {
                 @Suppress("DEPRECATION")
-                val raw = intent.getParcelableExtra(EXTRA_RESULT_DATA)
+                val raw: Intent? = intent.getParcelableExtra(EXTRA_RESULT_DATA)
                 raw as? Intent
             }
         } catch (t: Throwable) {
@@ -899,26 +899,30 @@ class VoiceMonitorService : Service() {
         }
     }
 
+    /**
+     * 服务状态（写只在服务内，Activity 只读）。
+     * 直接嵌套在服务类下（不放进 companion object）：这样外部可以直接写
+     * `VoiceMonitorService.VoiceState.XXX`（Kotlin 不允许用类名访问 companion 内的嵌套类）。
+     */
+    enum class VoiceState {
+        /** 已停止 / 从未开始 */
+        IDLE,
+
+        /** 正在准备（startForeground 阶段） */
+        STARTING,
+
+        /** 正在解包模型 / 加载识别引擎 */
+        LOADING,
+
+        /** 正在监听（采集 + 识别） */
+        LISTENING,
+
+        /** 失败（lastError 有效，保留到下次开始） */
+        ERROR
+    }
+
     companion object {
         private const val TAG: String = "VoiceService"
-
-        /** 服务状态（写只在服务内，Activity 只读）。 */
-        enum class VoiceState {
-            /** 已停止 / 从未开始 */
-            IDLE,
-
-            /** 正在准备（startForeground 阶段） */
-            STARTING,
-
-            /** 正在解包模型 / 加载识别引擎 */
-            LOADING,
-
-            /** 正在监听（采集 + 识别） */
-            LISTENING,
-
-            /** 失败（lastError 有效，保留到下次开始） */
-            ERROR
-        }
 
         @Volatile
         var state: VoiceState = VoiceState.IDLE
