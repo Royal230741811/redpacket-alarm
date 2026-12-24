@@ -278,4 +278,4 @@ Android 13+ 没给 `POST_NOTIFICATIONS` 权限，通知会被系统静默丢弃�
   - 最新版直链：<https://github.com/Royal230741811/redpacket-alarm/releases/latest/download/HongBaoTixing-v1.1.apk>
   - Releases 页面：<https://github.com/Royal230741811/redpacket-alarm/releases>
 - Actions 页面还能下载每次构建的 Artifact（需登录 GitHub）：<https://github.com/Royal230741811/redpacket-alarm/actions>
-- 说明：自动构建的 APK 使用调试签名（首次构建生成、之后通过 Actions 缓存复用），仅用于试用；若后续版本提示签名不一致，先卸载旧版再装新版。模型不提交进 Git，由 `scripts/fetch_model.sh` 在构建前下载（地址：`https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip`，sha256 见 §2.5）。
+- 说明：自动构建的 APK 统一使用**固定调试签名**（首次构建生成 keystore 后由 Actions 缓存复用，并用 `apksigner` 重签校验），后续版本可直接覆盖安装；如系统仍提示签名不一致，卸载旧版再装新版。模型不提交进 Git，由 `scripts/fetch_model.sh` 在构建前下载（地址：`https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip`，sha256 见 §2.5）。

@@ -3,6 +3,10 @@ name: Build APK
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.gitignore'
   workflow_dispatch:
 
 permissions:
@@ -101,6 +105,7 @@ jobs:
 
             安装：下载 `HongBaoTixing-v1.1.apk` 传到安卓手机点击安装（需允许「安装未知来源应用」）。
             系统要求：Android 8.0 及以上；语音内录（内部音频）需要 Android 10 及以上。
+            签名：固定调试签名证书（CI 缓存复用并用 apksigner 重签），后续更新可直接覆盖安装。
           files: dist/HongBaoTixing-v1.1.apk
           overwrite_files: true
           fail_on_unmatched_files: true
