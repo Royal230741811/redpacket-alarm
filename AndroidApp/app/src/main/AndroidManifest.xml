@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        权限共 6 条（v1.1）：
+        · VIBRATE                            命中时震动
+        · POST_NOTIFICATIONS                 Android 13+ 弹出本 App 的提醒通知
+        · RECORD_AUDIO                       仅「麦克风」音频来源的直播语音提醒（运行时申请）
+        · FOREGROUND_SERVICE                 直播语音监听前台服务
+        · FOREGROUND_SERVICE_MICROPHONE      Android 14+ 麦克风类型前台服务
+        · FOREGROUND_SERVICE_MEDIA_PROJECTION Android 14+ 媒体投影（内部音频）类型前台服务
+        本 App 不申请 INTERNET / ACCESS_NETWORK_STATE / RECEIVE_BOOT_COMPLETED /
+        BIND_ACCESSIBILITY_SERVICE / SYSTEM_ALERT_WINDOW / WRITE_EXTERNAL_STORAGE。
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.RedPacketAlarm">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.KeywordsActivity"
+            android:exported="false"
+            android:label="@string/kw_title" />
+
+        <activity
+            android:name=".ui.AdvancedActivity"
+            android:exported="false"
+            android:label="@string/adv_title" />
+
+        <activity
+            android:name=".ui.AboutActivity"
+            android:exported="false"
+            android:label="@string/about_title" />
+
+        <service
+            android:name=".service.RedPacketListenerService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- 直播语音监听：仅本 App 内 startForegroundService 启动，不导出、无 intent-filter -->
+        <service
+            android:name=".service.VoiceMonitorService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|microphone" />
+    </application>
+
+</manifest>

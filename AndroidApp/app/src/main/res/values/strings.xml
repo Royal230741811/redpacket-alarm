@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">红包提醒</string>
+
+    <!-- ============ 首页 main_ ============ -->
+    <string name="main_about">关于</string>
+    <string name="main_status_card_title">运行状态</string>
+    <string name="main_access_state_fmt">● 通知使用权：%1$s</string>
+    <string name="main_service_state_fmt">● 监听服务：%1$s</string>
+    <string name="main_last_notify_fmt">● 最近收到通知：%1$s</string>
+    <string name="main_today_count_fmt">● 今日命中：%1$d 次</string>
+    <string name="main_access_granted">已授权 ✓</string>
+    <string name="main_access_denied">未授权</string>
+    <string name="main_service_running">运行中</string>
+    <string name="main_service_stopped">未运行</string>
+    <string name="main_no_notify_yet">暂无</string>
+    <string name="main_btn_open_access">去开启权限</string>
+    <string name="main_btn_reopen_listener">重新开启监听</string>
+    <string name="main_status_tip_granted_running">一切就绪：收到命中关键词的通知时会立刻提醒你。</string>
+    <string name="main_status_tip_denied">先点「去开启权限」，在系统列表里勾选「红包提醒」才能开始监听。</string>
+    <string name="main_status_tip_stopped">服务未运行：点「重新开启监听」；若反复掉线，请关闭电池优化并允许自启动。</string>
+    <string name="main_master">总开关</string>
+    <string name="main_master_sub">关闭后不响铃、不震动、不弹通知、不写记录（直播语音监听也会立即停止）</string>
+    <string name="main_section_actions">提醒方式</string>
+    <string name="main_sw_sound">提示音</string>
+    <string name="main_sw_vibrate">震动</string>
+    <string name="main_sw_heads_up">悬浮通知（高优先级）</string>
+    <string name="main_section_sources">监听来源</string>
+    <string name="main_sw_live">点淘（com.taobao.live）</string>
+    <string name="main_sw_taobao">手机淘宝（com.taobao.taobao）</string>
+    <string name="main_keyword_summary_fmt">关键词（已启用 %1$d / %2$d）</string>
+    <string name="main_btn_manage_keywords">管理</string>
+    <string name="main_btn_advanced">高级设置</string>
+    <string name="main_advanced_sub">冷却秒数 / 静默时段 / 提醒音 / 关键词测试</string>
+    <string name="main_section_hits">最近命中记录</string>
+    <string name="main_btn_clear_hits">清空</string>
+    <string name="main_empty_hits">还没命中过，去检查下关键词和通知使用权</string>
+    <string name="main_hit_keyword_fmt">命中「%1$s」</string>
+    <string name="main_hit_no_title">（无标题）</string>
+    <string name="main_action_sound">提示音</string>
+    <string name="main_action_vibrate">震动</string>
+    <string name="main_action_heads_up">悬浮通知</string>
+    <string name="main_action_none">仅记录</string>
+    <string name="main_dialog_clear_title">清空命中记录</string>
+    <string name="main_dialog_clear_msg">将删除全部命中记录，确定吗？</string>
+    <string name="main_dialog_ok">确定</string>
+    <string name="main_dialog_cancel">取消</string>
+    <string name="main_hit_detail_title">命中详情</string>
+    <string name="main_guide_title">欢迎使用红包提醒</string>
+    <string name="main_guide_body">① 它只监听系统通知并在命中关键词时提醒你，不会自动点击、不会自动抢红包\n② 需要开启「通知使用权」才能开始监听\n③ Android 13 及以上请允许本应用发送通知\n④ 可选：直播语音提醒需在首页手动开启，并按提示授权麦克风或录屏（只取声音、不取画面）</string>
+    <string name="main_guide_go">去开启权限</string>
+    <string name="main_guide_later">稍后</string>
+
+    <!-- ============ 首页 · 直播语音提醒卡（v1.1） ============ -->
+    <string name="main_section_voice">直播语音提醒（离线识别）</string>
+    <string name="main_voice_sub">手动开启后，听手机正在播放的直播声音，命中同一套关键词时按你设置的提醒方式提醒。仅作提醒参考，识别有延迟，可能漏报或误报。</string>
+    <string name="main_voice_source_internal">内部音频（更准确，每次开始都要授权录屏）</string>
+    <string name="main_voice_source_mic">麦克风（Android 10 以下只能用它；戴耳机时无效）</string>
+    <string name="main_voice_state_idle">状态：已停止</string>
+    <string name="main_voice_state_starting">状态：正在准备…</string>
+    <string name="main_voice_state_loading">状态：正在加载语音模型…</string>
+    <string name="main_voice_state_listening_fmt">状态：正在监听直播语音（%1$s）</string>
+    <string name="main_voice_state_error_fmt">状态：失败 — %1$s</string>
+    <string name="main_voice_btn_start">开始语音监听</string>
+    <string name="main_voice_btn_restart">重新开始</string>
+    <string name="main_voice_btn_stop">停止</string>
+    <string name="main_voice_btn_preparing">准备中…</string>
+    <string name="main_voice_tip">戴耳机请用内部音频；长时开启会增加耗电与发热，不用时请及时停止</string>
+    <string name="main_voice_tip_no_model">未找到语音模型：请按 README 把模型放到 assets/model-cn 后重新安装；其余功能不受影响</string>
+    <string name="main_voice_tip_mic_only">Android 10 以下仅支持麦克风，内部音频需要 Android 10 及以上</string>
+    <string name="main_voice_tip_running">正在监听：可在通知栏或系统状态栏随时停止；长时开启会增加耗电与发热</string>
+    <string name="main_voice_tip_no_audio">长时间未捕获到声音：点淘可能禁止内录，建议改用麦克风</string>
+    <string name="toast_voice_no_master">总开关已关闭：先打开总开关再开始语音监听</string>
+    <string name="toast_voice_model_missing">未找到语音模型：请按 README 把模型放到 assets/model-cn 后重新安装</string>
+    <string name="toast_voice_audio_denied">已取消授权麦克风，未开始监听</string>
+    <string name="toast_voice_projection_denied">已取消授权录屏，未开始监听</string>
+    <string name="toast_voice_switch_running">正在监听中：请先点「停止」再切换音频来源</string>
+    <string name="voice_guide_title">开始直播语音监听前</string>
+    <string name="voice_guide_body">· 内部音频模式会弹出系统的录屏/音频捕获授权弹窗：本 App 只取声音、不取画面，音频不落盘\n· 麦克风权限（RECORD_AUDIO）：内部音频与麦克风两种来源都需要，只在点开始监听时运行时申请；麦克风模式下用于拾取手机外放的声音\n· 语音只在本机离线识别，不保存录音、不保存识别原文、不上传\n· 监听期间会常驻一条通知，可点通知栏的「停止」或回首页停止\n· 仅作提醒参考，识别有延迟，可能漏报或误报</string>
+    <string name="voice_guide_ok">我知道了，继续</string>
+    <string name="voice_guide_cancel">取消</string>
+
+    <!-- ============ 直播语音服务 / 通知（v1.1） ============ -->
+    <string name="voice_fgs_channel_name">直播语音监听</string>
+    <string name="voice_fgs_channel_desc">语音监听期间的常驻通知（低优先级、静默，不打扰）</string>
+    <string name="voice_fgs_title">直播语音监听中</string>
+    <string name="voice_fgs_text_starting">正在准备…</string>
+    <string name="voice_fgs_text_loading">正在加载语音模型（首次会解压模型，请稍候）</string>
+    <string name="voice_fgs_text_listening_fmt">正在监听直播语音（%1$s）</string>
+    <string name="voice_fgs_stop">停止</string>
+    <string name="voice_source_internal_label">内部音频</string>
+    <string name="voice_source_mic_label">麦克风</string>
+    <string name="notif_title_voice">红包提醒 · 直播语音</string>
+    <string name="notif_voice_body_fmt">主播语音提到「%1$s」</string>
+    <string name="voice_record_title_fmt">主播语音（%1$s）</string>
+    <string name="voice_record_text_fmt">离线识别到关键词「%1$s」，未保存音频与识别原文</string>
+
+    <!-- ============ 直播语音错误（各自带下一步建议，v1.1） ============ -->
+    <string name="voice_err_model_missing">未找到语音模型：请按 README 把 model-cn 放到 app/src/main/assets/ 后重新安装</string>
+    <string name="voice_err_model_unpack">语音模型解压失败：请确认存储空间充足后重试，或重新安装本 App</string>
+    <string name="voice_err_asr_init">语音识别引擎初始化失败：请重新开始；仍失败可重启手机后再试</string>
+    <string name="voice_err_audio_init">音频采集初始化失败：请关闭占用麦克风的应用，或改用另一音频来源后重试</string>
+    <string name="voice_err_projection">录屏/音频捕获授权无效：请重新点「开始语音监听」并在系统弹窗里点允许</string>
+    <string name="voice_err_projection_stopped">录屏或音频捕获授权已结束：请重新点「开始语音监听」并重新授权</string>
+    <string name="voice_err_read">读取音频失败：请重新开始；若麦克风被其他应用占用，请先关闭它</string>
+    <string name="voice_err_fgs">无法启动前台服务：请回到 App 内重新点「开始语音监听」</string>
+
+    <!-- ============ 关键词管理 kw_ ============ -->
+    <string name="kw_title">关键词管理</string>
+    <string name="kw_note">匹配范围：通知标题 + 正文，包含即命中</string>
+    <string name="kw_hint">添加关键词</string>
+    <string name="kw_btn_add">添加</string>
+    <string name="kw_btn_restore">恢复默认关键词</string>
+    <string name="kw_btn_delete">删除</string>
+    <string name="kw_undo">撤销</string>
+    <string name="kw_empty">还没有关键词，至少添加一个才会命中</string>
+    <string name="kw_error_blank">关键词不能为空</string>
+    <string name="kw_error_too_long">关键词最长 20 个字符</string>
+    <string name="kw_error_duplicate">这个关键词已经在列表里了</string>
+    <string name="kw_added">已添加「%1$s」</string>
+    <string name="kw_deleted">已删除「%1$s」</string>
+    <string name="kw_restore_title">恢复默认关键词</string>
+    <string name="kw_restore_msg">将清空当前关键词并恢复为默认 10 个词，确定吗？</string>
+
+    <!-- ============ 高级设置 adv_ ============ -->
+    <string name="adv_title">高级设置</string>
+    <string name="adv_section_cooldown">冷却秒数</string>
+    <string name="adv_cooldown_label">同一来源 + 同一命中词，在冷却期内只提醒一次（5~120 秒）</string>
+    <string name="adv_btn_apply_cooldown">应用</string>
+    <string name="adv_cooldown_clamped">冷却秒数需在 5~120 之间，已自动修正</string>
+    <string name="adv_section_quiet">夜间静默时段</string>
+    <string name="adv_sw_quiet">启用夜间静默</string>
+    <string name="adv_quiet_start_fmt">开始 %1$s</string>
+    <string name="adv_quiet_end_fmt">结束 %1$s</string>
+    <string name="adv_quiet_hint">静默期内只记录，不响铃、不震动、不弹通知</string>
+    <string name="adv_section_sound">提醒音</string>
+    <string name="adv_btn_pick_ringtone">选择提醒音</string>
+    <string name="adv_ringtone_default">系统默认通知音</string>
+    <string name="adv_ringtone_current_fmt">当前：%1$s</string>
+    <string name="adv_section_tester">关键词测试器</string>
+    <string name="adv_tester_hint">粘贴一条通知文案试试</string>
+    <string name="adv_btn_run_test">测试</string>
+    <string name="adv_tester_no_hit">未命中任何关键词</string>
+    <string name="adv_tester_hit_fmt">命中 %1$d 个关键词：%2$s</string>
+    <string name="adv_tester_primary_fmt">主要命中词：%1$s</string>
+    <string name="adv_tester_plan_fmt">将触发：%1$s</string>
+    <string name="adv_tester_quiet">当前处于静默时段：只记录，不响铃不震动不弹通知</string>
+    <string name="adv_tester_no_action">相关提醒开关都已关闭，不会触发任何提醒</string>
+    <string name="adv_tester_empty_input">先输入一段文本再测试</string>
+    <string name="adv_saved">已保存</string>
+    <string name="toast_no_ringtone_picker">找不到系统铃声选择器，请改用默认通知音</string>
+
+    <!-- ============ 关于与隐私 about_ ============ -->
+    <string name="about_title">关于与隐私</string>
+    <string name="about_privacy_title">隐私承诺</string>
+    <string name="about_privacy_body">· 不申请网络权限，全工程没有任何联网代码\n· 语音提醒只在内存中离线识别：不保存录音、不保存识别原文、不上传\n· 不做无障碍服务、不读屏、不截图、不采集屏幕画面、不做 OCR\n· 不自动点击、不自动抢红包、不模拟任何操作\n· 不读剪贴板、不读短信、不读通讯录、不读应用列表\n· 不采集、不上传、无统计，所有数据只存在本机</string>
+    <string name="about_permission_title">权限清单</string>
+    <string name="about_permission_body">· 通知使用权（在系统「通知使用权」列表里手动开启）：只读取点淘 / 手机淘宝通知的标题与正文\n· 震动：命中时震动提醒\n· 发送通知（Android 13+）：弹出提醒通知与语音监听常驻通知\n· 麦克风（RECORD_AUDIO，内部音频与麦克风两种来源都需要，只在开启语音监听时运行时申请）：麦克风模式下用于拾取手机外放的声音做离线识别\n· 录屏 / 音频捕获授权（仅选「内部音频」时由系统弹窗确认，Android 14 起每次开始都要确认）：只取声音、不取画面，音频不落盘\n· 前台服务（Android 14+ 需声明媒体投影与麦克风类型）：仅语音监听期间显示常驻通知，可随时停止\n· 不含：INTERNET、无障碍、悬浮窗、读屏、自动点击、OCR、读取存储、定位、相机</string>
+    <string name="about_boundary_title">能力边界</string>
+    <string name="about_boundary_body">本 App 只做提醒，不会自动抢红包。通知命中或直播语音命中时，它只会响铃、震动、弹一条提醒通知；点击通知会打开点淘或手机淘宝，后面的操作需要你自己完成。语音提醒同样只提醒（响铃 / 震动 / 通知），不自动点击、不抢红包。</string>
+    <string name="about_version_fmt">版本 %1$s</string>
+    <string name="about_btn_app_settings">打开系统应用详情页</string>
+    <string name="about_tip">如果被系统杀后台导致提醒不响：在应用详情页关闭电池优化、允许自启动 / 后台运行。</string>
+
+    <!-- ============ 通知 notif_ ============ -->
+    <string name="notif_channel_name">红包提醒</string>
+    <string name="notif_channel_desc">命中红包关键词时的高优先级提醒（声音与震动由 App 主动执行）</string>
+    <string name="notif_title_live">红包提醒 · 点淘</string>
+    <string name="notif_title_taobao">红包提醒 · 淘宝</string>
+    <string name="notif_body_fmt">命中「%1$s」：%2$s</string>
+    <string name="notif_body_no_title_fmt">命中「%1$s」</string>
+
+    <!-- ============ 提示 toast_ ============ -->
+    <string name="toast_cleared">已清空命中记录</string>
+</resources>

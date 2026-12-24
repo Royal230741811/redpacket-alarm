@@ -1,0 +1,54 @@
+%% 红包提醒 redpacket_alarm —— 关键流程时序图
+%% ① 通知到达 -> 过滤 -> 匹配 -> 冷却 -> 记录 -> 提醒
+sequenceDiagram
+    participant SYS as 系统
+    participant S as RedPacketListenerService
+    participant CR as ConfigRepository
+    participant KE as KeywordEngine
+    participant CT as CooldownTracker
+    participant AP as AlarmPolicy
+    participant HR as HitLogRepository
+    participant AN as AlarmNotifier
+    participant SP as SoundPlayer
+    SYS->>S: onNotificationPosted(sbn)
+    S->>S: pkg / 自身过滤 / 白名单 / ONGOING / GROUP_SUMMARY
+    S->>CR: load()
+    CR-->>S: AppConfig
+    S->>CR: touchLastNotification(pkg)
+    S->>KE: match(keywords, title, text)
+    KE-->>S: MatchResult(hit, matched, primary)
+    S->>CT: isDuplicateContent(pkg, digest, cooldownMs)
+    CT-->>S: false
+    S->>CT: evaluate("pkg|primary", cooldownMs)
+    CT-->>S: true
+    S->>AP: decide(cfg, sourceEnabled, minuteOfDay)
+    AP->>AP: QuietHours.isQuiet(...)
+    AP-->>S: ActionPlan
+    S->>HR: append(record) / incrementTodayCount()
+    S->>AN: notifyHit(record, plan, cfg)
+    AN->>AN: ensureChannel()
+    AN->>SP: play(soundUri)  (plan.sound)
+    AN->>AN: vibrate() (plan.vibrate) / notify(TAG, pkg.hashCode()) (plan.headsUp)
+
+%% ② 首页权限与服务状态刷新
+sequenceDiagram
+    participant U as 用户
+    participant MA as MainActivity
+    participant PH as PermissionHelper
+    participant SET as 系统设置页
+    participant RS as RedPacketListenerService
+    participant CR as ConfigRepository
+    participant HR as HitLogRepository
+    U->>MA: 打开 App / onResume
+    MA->>PH: hasNotificationAccess(ctx)
+    PH-->>MA: getEnabledListenerPackages().contains(pkg)
+    MA->>RS: connected
+    MA->>CR: load()
+    MA->>HR: list() + todayCount
+    MA->>MA: applyStatusCard() 红/黄/绿
+    U->>MA: 点「去开启权限」
+    MA->>PH: openNotificationListenerSettings(this)
+    PH->>SET: startActivity(ACTION_NOTIFICATION_LISTENER_SETTINGS)
+    SET-->>RS: 绑定服务 -> onListenerConnected() -> connected=true
+    U->>MA: 返回触发 onResume
+    MA->>MA: postDelayed(1000) 复检 -> 绿

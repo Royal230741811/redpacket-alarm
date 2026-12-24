@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 浅色/深色自动跟随系统；页面用自定义标题栏，故用 NoActionBar -->
+    <style name="Theme.RedPacketAlarm" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">?attr/colorSurface</item>
+    </style>
+</resources>

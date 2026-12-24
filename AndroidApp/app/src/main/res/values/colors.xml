@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 应用图标背景（Adaptive Icon background 只能用颜色/图形资源） -->
+    <color name="ic_launcher_bg">#FFD32F2F</color>
+
+    <!-- 状态卡三态文字颜色：浅色/深色背景上都能看清 -->
+    <color name="status_ok">#FF43A047</color>
+    <color name="status_warn">#FFF9A825</color>
+    <color name="status_err">#FFE53935</color>
+
+    <!-- 关键词测试器命中词高亮底色（半透明，深色模式下也不刺眼） -->
+    <color name="highlight_bg">#66FFC107</color>
+</resources>

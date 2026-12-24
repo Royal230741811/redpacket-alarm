@@ -1,0 +1,50 @@
+%% 红包提醒 redpacket_alarm —— 类图
+classDiagram
+  class Keyword { +String text; +Boolean enabled }
+  class MatchResult { +Boolean hit; +List~String~ matched; +String primaryKeyword }
+  class HitRecord { +String id; +Long time; +String sourcePackage; +String title; +String text; +String keyword; +List~String~ actions }
+  class ActionPlan { +Boolean sound; +Boolean vibrate; +Boolean headsUp; +String reason }
+  class AppConfig { +Boolean masterEnabled; +Boolean soundEnabled; +Boolean vibrateEnabled; +Boolean headsUpEnabled; +Boolean sourceLive; +Boolean sourceTaobao; +Int cooldownSeconds; +Boolean quietEnabled; +Int quietStart; +Int quietEnd; +String soundUri; +List~Keyword~ keywords }
+  class KeywordEngine { <<object>> +defaultKeywords() List~Keyword~; +normalize(String) String; +validateAdd(List~Keyword~, String) AddError; +addKeyword(List~Keyword~, String) List~Keyword~; +removeKeyword(List~Keyword~, String) List~Keyword~; +toggleKeyword(List~Keyword~, String, Boolean) List~Keyword~; +match(List~Keyword~, String, String) MatchResult }
+  class CooldownTracker { -Map~String,Long~ lastFired; +key(String, String) String; +evaluate(String, Long) Boolean; +isDuplicateContent(String, String, Long) Boolean; +reset() }
+  class QuietHours { <<object>> +isQuiet(Int, Int, Int, Boolean) Boolean; +minuteOfDay(Int, Int) Int; +formatMinute(Int) String }
+  class AlarmPolicy { <<object>> +decide(AppConfig, Boolean, Int) ActionPlan }
+  class ConfigRepository { -AppConfig cache; +get(Context) ConfigRepository; +load() AppConfig; +save(AppConfig); +saveKeywords(List~Keyword~); +lastNotificationAt() Long }
+  class HitLogRepository { +get(Context) HitLogRepository; +list() List~HitRecord~; +append(HitRecord); +clear(); +incrementTodayCount() Int }
+  class AlarmNotifier { +ensureChannel(); +notifyHit(HitRecord, ActionPlan, AppConfig); +cancelAll() }
+  class SoundPlayer { +play(Context, String); +stop() }
+  class RedPacketListenerService { +Boolean connected; +onListenerConnected(); +onListenerDisconnected(); +onNotificationPosted(StatusBarNotification) }
+  class PermissionHelper { <<object>> +hasNotificationAccess(Context) Boolean; +openNotificationListenerSettings(Activity); +hasPostNotifications(Context) Boolean }
+  class MainActivity { +refreshUi(); +applyStatusCard() }
+  class KeywordsActivity { +renderList(); +onAdd() }
+  class AdvancedActivity { +runTester(String) }
+  class AboutActivity
+  class HitAdapter
+  class KeywordAdapter
+
+  AppConfig --> Keyword : contains
+  MatchResult --> Keyword
+  HitRecord ..> ActionPlan
+  KeywordEngine ..> MatchResult
+  AlarmPolicy ..> AppConfig
+  AlarmPolicy ..> ActionPlan
+  AlarmPolicy ..> QuietHours
+  ConfigRepository ..> AppConfig
+  HitLogRepository ..> HitRecord
+  RedPacketListenerService --> ConfigRepository
+  RedPacketListenerService --> KeywordEngine
+  RedPacketListenerService --> CooldownTracker
+  RedPacketListenerService --> AlarmPolicy
+  RedPacketListenerService --> HitLogRepository
+  RedPacketListenerService --> AlarmNotifier
+  AlarmNotifier --> SoundPlayer
+  AlarmNotifier --> ConfigRepository
+  MainActivity --> ConfigRepository
+  MainActivity --> HitLogRepository
+  MainActivity --> PermissionHelper
+  MainActivity --> HitAdapter
+  KeywordsActivity --> KeywordEngine
+  KeywordsActivity --> ConfigRepository
+  KeywordsActivity --> KeywordAdapter
+  AdvancedActivity --> KeywordEngine
+  AdvancedActivity --> ConfigRepository

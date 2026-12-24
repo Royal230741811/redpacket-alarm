@@ -1,0 +1,82 @@
+// 红包提醒 v1.1 直播语音提醒 —— 时序图（与 docs/02-ARCHITECTURE.md §12 同源）
+// ① 内部音频启动 → 采集 → 命中 → 提醒
+sequenceDiagram
+  autonumber
+  participant U as 用户
+  participant MA as MainActivity
+  participant SYS as 系统
+  participant SV as VoiceMonitorService(主线程)
+  participant W as worker(单线程)
+  participant VM as VoiceModelStore
+  participant VE as VoskEngine
+  participant VA as VoiceAudioSource
+  participant CFG as ConfigRepository
+  participant MAT as VoiceTranscriptMatcher
+  participant CT as CooldownTracker
+  participant AP as AlarmPolicy
+  participant HR as HitLogRepository
+  participant AN as AlarmNotifier
+  U->>MA: 点 btnVoiceToggle（空闲）
+  MA->>CFG: load()
+  MA->>MA: 校验 masterEnabled / VoiceModelStore.isBundled / effectiveSource
+  MA->>MA: 首次 → showVoiceGuideOnce()
+  alt 内部音频（API 29+，默认）
+    MA->>SYS: projectionLauncher.launch(createScreenCaptureIntent())
+    SYS-->>MA: resultCode + data（取消 → toast_voice_projection_denied）
+    MA->>SV: startInternal(ctx, resultCode, data) → startForegroundService(ACTION_START)
+  else 麦克风
+    MA->>SYS: recordAudioLauncher.launch(RECORD_AUDIO)
+    SYS-->>MA: granted（拒绝 → toast_voice_audio_denied）
+    MA->>SV: startMic(ctx) → startForegroundService(ACTION_START, source=mic)
+  end
+  SV->>SYS: startForeground(3001, 常驻通知, type)  ← 必须先于 getMediaProjection
+  SV->>SYS: getMediaProjection(resultCode, data)（内部音频）
+  SYS-->>SV: MediaProjection / null → fail(voice_err_projection)
+  SV->>SV: registerCallback(cb, main Handler)
+  SV->>W: execute { runPipeline(source) }
+  W->>VM: ensureUnpacked(ctx)（首次解压 assets/model-cn → filesDir/vosk_model + .unpacked_v1）
+  W->>VE: load(modelDir)
+  W->>VA: openInternal(projection) / openMic()
+  W->>SV: state=LISTENING + 更新常驻通知（voice_fgs_text_listening_fmt）
+  loop 采集循环（while !stopRequested）
+    W->>VA: record.read(buf, 0, 2048)（阻塞 ≈128ms）
+    W->>W: 静音统计（内部音频，≥192000 采样 → silentHint=true）
+    W->>VE: accept(buf, n) → AsrUpdate
+    alt text 非空且压缩后 ≠ 上次已处理
+      W->>CFG: load()
+      W->>MAT: match(text, cfg.keywords)
+      MAT-->>W: MatchResult(hit, matched, primaryKeyword)
+      W->>CT: evaluate("voice|primary", cooldownSeconds*1000)
+      CT-->>W: true
+      W->>AP: decide(cfg, true, minuteOfDay)
+      AP-->>W: ActionPlan（静默期 sound/vibrate/headsUp 全 false）
+      W->>HR: append(record) + incrementTodayCount()
+      W->>AN: notifyHit(record, plan, cfg)
+      AN->>AN: SoundPlayer.play / vibrate / postNotification（"红包提醒 · 直播语音"）
+    end
+  end
+
+// ② 停止 / 异常与资源释放
+sequenceDiagram
+  participant U as 用户或系统
+  participant MA as MainActivity
+  participant SV as Service(主线程)
+  participant SYS as 系统
+  participant W as worker
+  U->>MA: 点「停止」/ 点常驻通知「停止」/ 关闭总开关
+  MA->>SV: stop(ctx) → ACTION_STOP（仅 isActive 时）
+  U->>SYS: 状态栏结束投屏 / 回收权限
+  SYS-->>SV: MediaProjection.Callback.onStop()
+  alt 系统收回（!stoppedByUs）
+    SV->>SV: fail(voice_err_projection_stopped) → state=ERROR, lastError 保留
+  else 用户 ACTION_STOP
+    SV->>SV: state=IDLE, lastError=""
+  end
+  SV->>SV: stopRequested=true; silentHint=false
+  SV->>SV: closeAudio() @Synchronized → record.stop()/release()（打断阻塞 read）
+  SV->>SYS: stopForeground(STOP_FOREGROUND_REMOVE) + nm.cancel(3001)
+  W->>W: read 返回 ≤0，或每步后检测 stopRequested → 跳出循环
+  W->>W: finally cleanupResources(): record 释放 / engine.close()（Recognizer→Model）/ projection.stop()（先 stoppedByUs=true）
+  W->>SV: stopSelf()
+  SV->>SV: onDestroy(): 兜底 cleanupResources() + stopForeground + worker.shutdownNow()
+  Note over SV: ERROR 不被 onDestroy 覆盖；下次 ACTION_START 清 lastError
