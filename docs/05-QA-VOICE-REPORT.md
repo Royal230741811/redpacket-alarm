@@ -1038,3 +1038,19 @@ $ 红线                                                        → strings 154�
 
 - **NoOne（可交付）**。R-00（`startRecording`）/ R-01（「停止后立即开始」竞态）/ R-02（`stopSelf(startId)` no-op）/ R-03（pending START 提前占位）与 P2-1~P2-7 全部修复并经 4 轮复验通过；5 脚本 **513 项 → PASS 511 / WARN 2 / FAIL 0**；`verify_voice_static.py` **118/118 全 PASS**。
 - 交付时应如实附带的「已知项」：① OBS-6 极窄窗口（可选 2 行加固见 §15.6）；② 2 条历史 WARN（S15b/S22，v1.0 既有）；③ §15.7 列出的真机/工具链**未验证项**（需在 Android Studio + 真机上按 README §6.2 手测确认）。
+
+---
+
+## 16. 真编译补充验证（GitHub Actions，2026-12-24）
+
+> §1~§15 的 QA 结论基于本机无 Android SDK 的静态检查；本节记录首次在 GitHub Actions 真编译时暴露并修复的问题。
+
+- 构建环境：ubuntu-latest + JDK 17 (temurin) + Android SDK 34 / build-tools 34.0.0 + Gradle 8.7；流程见 `.github/workflows/build-apk.yml`，模型由 `scripts/fetch_model.sh` 下载并校验 sha256。
+- 首次真编译（run 51489249601，失败）暴露 3 个静态检查/镜像未覆盖的 Kotlin 编译错误：
+  1. `voice/VoiceModelStore.kt` KDoc 中写成 `assets/model-cn/**`：Kotlin 块注释可嵌套 → `/**` 打开嵌套注释，文件末尾报 `Unclosed comment`（205:1）→ 所有引用 `VoiceModelStore` 的文件报 Unresolved reference。修复：注释改为文字描述（不再出现 `/*` 序列）。
+  2. `service/VoiceMonitorService.kt` 的 `enum class VoiceState` 原本声明在 `companion object` 内；Kotlin 不允许用 `类名.VoiceState` 访问伴生对象里的嵌套类 → `MainActivity` 中 `VoiceMonitorService.VoiceState.XXX` 报 Unresolved reference。修复：把 `VoiceState` 移到 `VoiceMonitorService` 类体直接嵌套（companion 内引用不变，`MainActivity` 无需改动）。
+  3. `VoiceMonitorService.kt` `resultDataOf()` 旧版分支 `val raw = intent.getParcelableExtra(EXTRA_RESULT_DATA)`：compileSdk 34 下该 Java 泛型方法无法推断 `T`（Not enough information to infer type variable T）。修复：显式类型 `val raw: Intent? = ...`。
+- 修复后构建（run 51489721213，success）：`testDebugUnitTest` 通过（CoreLogicTest 38 个用例真跑）、`assembleDebug` 成功；产物 `HongBaoTixing-v1.1.apk`（70,162,556 字节，sha256 `6c7cf419424f4ef8854bd45d2cbe1e17b1d9545cea25c532a2ac0006a8facc47`）发布到 GitHub Release v1.1。
+- APK 校验：917 个条目；`assets/model-cn/` 14 个文件、解压合计 68,292,271 字节；`lib/arm64-v8a`、`lib/armeabi-v7a` 均含 `libvosk.so` + `libjnidispatch.so`；APK Signature Scheme v2 签名块存在（debug 签名）。
+- 3 处修复后重跑静态脚本计数不变：verify_voice_static 118/118、verify_voice_matcher 106/106、verify_static_v11 51/2/0、verify_core_vectors 156/156、verify_core_test_parity 80/80。
+- 结论：真编译与 JVM 单测已由「未验证」转为「已验证（云端）」；真机运行项（录音/识别、内录是否被禁、Android 14 投影 token、停止后 dumpsys 无残留）仍需真机确认（见 §7）。
