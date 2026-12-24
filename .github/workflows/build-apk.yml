@@ -39,11 +39,24 @@ jobs:
           unzip -q /tmp/gradle-8.7-bin.zip -d "$HOME"
           echo "$HOME/gradle-8.7/bin" >> "$GITHUB_PATH"
 
-      - name: Cache Android debug keystore
+      - name: Cache debug keystore
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: android-debug-keystore-v1
+          path: /home/runner/.android/debug.keystore
+          key: android-debug-keystore-v2
+
+      - name: Prepare fixed signing keystore
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          KS="$HOME/.android/debug.keystore"
+          if [ ! -f "$KS" ]; then
+            keytool -genkeypair -keystore "$KS" -storepass android -alias androiddebugkey \
+              -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          echo "keystore: $KS"
+          keytool -list -v -keystore "$KS" -storepass android | grep -E "Alias name|SHA256:" || true
 
       - name: Fetch Vosk Chinese model
         run: bash scripts/fetch_model.sh
@@ -59,6 +72,12 @@ jobs:
           cp AndroidApp/app/build/outputs/apk/debug/app-debug.apk dist/HongBaoTixing-v1.1.apk
           ls -lh dist
           sha256sum dist/HongBaoTixing-v1.1.apk
+
+      - name: Verify APK signature
+        run: |
+          set -euo pipefail
+          APKSIGNER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/34.0.0/apksigner"
+          "$APKSIGNER" verify --verbose --print-certs dist/HongBaoTixing-v1.1.apk
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
